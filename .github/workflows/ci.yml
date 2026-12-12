@@ -1,0 +1,72 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ts:
+    name: ts (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: [20, 22]
+        include:
+          - os: windows-latest
+            node: 22
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  python:
+    name: python (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          - os: windows-latest
+            python: "3.12"
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --locked --python ${{ matrix.python }}
+      - run: uv run pytest -q
+      - run: uv run ruff check .
+      - run: uv build
+      - name: PyPI description carries the mcp-name marker
+        run: >-
+          uv run python -c "import zipfile,glob,sys; z=zipfile.ZipFile(glob.glob('dist/*.whl')[0]); m=next(n for n in z.namelist() if n.endswith('METADATA')); sys.exit(0 if b'mcp-name: io.github.danishashko/cliniko-sdk' in z.read(m) else 1)"
+
+  release-checks:
+    needs: [ts, python]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@v10
+      - run: npm ci
+      - run: npm run build
+      - run: uv sync --locked --project python
+      - run: node scripts/check-release.mjs
+      - run: node scripts/mcp-probe.mjs --compare

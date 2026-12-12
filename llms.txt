@@ -1,0 +1,17 @@
+# cliniko-sdk
+
+> Unofficial TypeScript and Python SDK, CLI and MCP server for the Cliniko practice management API. Not affiliated with Cliniko. The MCP server is read-only by default.
+
+## Docs
+
+- [README](https://github.com/danishashko/cliniko-sdk/blob/main/README.md): install, MCP setup for Claude Desktop, Claude Code and Cursor, safety switches, CLI
+- [Python README](https://github.com/danishashko/cliniko-sdk/blob/main/python/README.md): the Python edition
+- [API reference](https://github.com/danishashko/cliniko-sdk/blob/main/docs/api-reference.md): resources and methods
+- [AGENTS.md](https://github.com/danishashko/cliniko-sdk/blob/main/AGENTS.md): layout, commands and rules for contributors and coding agents
+- [SECURITY.md](https://github.com/danishashko/cliniko-sdk/blob/main/SECURITY.md): reporting a vulnerability
+- [CHANGELOG](https://github.com/danishashko/cliniko-sdk/blob/main/CHANGELOG.md): release notes
+
+## Packages
+
+- [npm](https://www.npmjs.com/package/cliniko-sdk): `npx -y cliniko-sdk` starts the MCP server
+- [PyPI](https://pypi.org/project/cliniko-sdk/): `uvx cliniko-sdk` starts the MCP server

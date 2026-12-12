@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.tgz
+.env*
+!.env.example
+PITCH.md
+python/.venv/
+__pycache__/
+*.pyc
+python/dist/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
