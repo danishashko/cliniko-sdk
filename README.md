@@ -2,17 +2,22 @@
 
 Unofficial. Not affiliated with or endorsed by Cliniko.
 
-<!-- mcp-name: io.github.danishashko/cliniko-sdk -->
+A typed client for the [Cliniko](https://www.cliniko.com) practice management API, in TypeScript (npm) and Python (PyPI). Cliniko publishes API documentation and an OpenAPI file, but no official SDK, CLI or MCP server.
 
-An SDK, a command line tool and an MCP server for the [Cliniko](https://www.cliniko.com) practice management API, in TypeScript (npm) and Python (PyPI). Cliniko publishes API documentation and an OpenAPI file, but no official SDK, CLI or MCP server.
+## Related packages
+
+Two more packages by the same author are built on this SDK:
+
+- **cliniko-mcp** is an MCP server that lets an AI agent read a clinic's schedule, patients and invoices. [GitHub](https://github.com/danishashko/cliniko-mcp), [npm](https://www.npmjs.com/package/cliniko-mcp), [PyPI](https://pypi.org/project/cliniko-mcp/).
+- **cliniko-cli** is a command line for the same API. [GitHub](https://github.com/danishashko/cliniko-cli), [npm](https://www.npmjs.com/package/cliniko-cli), [PyPI](https://pypi.org/project/cliniko-cli/).
 
 ## TL;DR
 
-- Ask an AI agent about the schedule, open times, patients and invoices, with the MCP server.
-- The MCP server is read-only by default. Contact details and clinical notes stay hidden until you switch them on.
-- One typed client for 42 Cliniko resources, with the same behaviour in both editions.
+- One typed client for 42 Cliniko resources, with the same behaviour in TypeScript and Python.
 - Region, User-Agent, 64-bit ids, rate limits and paging are handled for you.
-- 39 offline tests in each edition.
+- Reports cover a day's schedule, no-shows, cancellations, unpaid invoices and the soonest open time.
+- The TypeScript edition has no runtime dependencies.
+- 31 offline tests in each edition.
 
 ## Install
 
@@ -31,60 +36,9 @@ uv add cliniko-sdk
 
 The Python edition is documented in [python/README.md](python/README.md).
 
-## MCP server
-
 You need two values. `CLINIKO_API_KEY` comes from Cliniko under My info > Manage API keys, and its ending (`-au1`, `-uk2`, `-ca1`) picks your region. `CLINIKO_USER_AGENT` is your app name and a real contact email, such as `Front desk tools (you@example.com)`. Cliniko asks for both.
 
-### Claude Desktop
-
-Add this to `claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "cliniko": {
-      "command": "npx",
-      "args": ["-y", "cliniko-sdk"],
-      "env": {
-        "CLINIKO_API_KEY": "your-key-au1",
-        "CLINIKO_USER_AGENT": "Front desk tools (you@example.com)"
-      }
-    }
-  }
-}
-```
-
-### Claude Code
-
-```
-claude mcp add cliniko -e CLINIKO_API_KEY=your-key-au1 -e CLINIKO_USER_AGENT="Front desk tools (you@example.com)" -- npx -y cliniko-sdk
-```
-
-### Cursor
-
-Put the same JSON as Claude Desktop in `.cursor/mcp.json`.
-
-### Python
-
-Replace the command with `uvx` and the arguments with `["cliniko-sdk"]`. Everything else stays the same.
-
-### Tools
-
-16 read tools: `whoami`, `list_businesses`, `list_practitioners`, `list_appointment_types`, `find_patients`, `get_patient`, `day_schedule`, `list_appointments`, `get_appointment`, `available_times`, `first_available`, `no_shows`, `cancellations`, `unpaid_invoices`, `list_invoices`, `changes_since`.
-
-There are no delete, archive, settings or user admin tools. Tool descriptions tell the agent that text in records is data, not instructions.
-
-### Safety switches
-
-Every switch is off until you set it.
-
-| Switch | Effect |
-| --- | --- |
-| `CLINIKO_MCP_ALLOW_WRITES=true` | Adds `book_appointment` (only at a time Cliniko offers), `cancel_appointment`, `mark_arrived` and `add_memo`. Booking and cancelling need `confirm: true`. |
-| `CLINIKO_MCP_INCLUDE_CONTACT=true` | Shows emails, phone numbers, addresses, dates of birth, Medicare numbers and telehealth links. |
-| `CLINIKO_MCP_INCLUDE_CLINICAL=true` | Shows notes and adds `list_treatment_notes` and `list_medical_alerts`. |
-
-## SDK
+## Quickstart
 
 ```ts
 import { Cliniko, q, sinceToDate } from "cliniko-sdk";
@@ -100,24 +54,20 @@ for await (const p of cliniko.patients.iterate({ filters: [q.updatedSince(sinceT
 const times = await cliniko.availability.times(businessId, practitionerId, typeId, { from: "2026-12-14", to: "2026-12-31" });
 ```
 
-What the Python edition looks like is in [python/README.md](python/README.md). The resource methods are listed in [docs/api-reference.md](docs/api-reference.md).
+The resource methods are listed in [docs/api-reference.md](docs/api-reference.md).
 
-## CLI
+## Moved in 0.2.0
 
-```
-export CLINIKO_API_KEY=...            # My info > Manage API keys
-export CLINIKO_USER_AGENT="Front desk tools (you@example.com)"
-cliniko me
-cliniko schedule --tz Australia/Melbourne
-cliniko first-available --business 1 --type 3
-cliniko unpaid --older-than 30
-cliniko cancel 123 --reason sick          # says what it would do
-cliniko cancel 123 --reason sick --yes    # does it
-```
+Version 0.1.x also shipped a command line and an MCP server. Each now has its own package:
 
-Without a global install, run it through npx: `npx -y -p cliniko-sdk cliniko me`. Python users run `uvx --from cliniko-sdk cliniko me`. Writes need `--yes`. Contact details and notes stay hidden unless you pass `--contact` or `--clinical`.
+- MCP server: [cliniko-mcp](https://github.com/danishashko/cliniko-mcp). Start it with `npx -y cliniko-mcp` or `uvx cliniko-mcp`.
+- Command line: [cliniko-cli](https://github.com/danishashko/cliniko-cli). Run it with `npx -y cliniko-cli` or `uvx --from cliniko-cli cliniko`.
 
-Both editions install the commands `cliniko`, `cliniko-mcp` and `cliniko-sdk`. With both installed globally, the one first on your PATH runs. They behave the same.
+From 0.2.0 this package has no commands, so `npx -y cliniko-sdk` and `uvx cliniko-sdk` stop working. Change any config that uses them. If you installed 0.1.x globally, remove it first so the new commands can install: `npm uninstall -g cliniko-sdk` or `uv tool uninstall cliniko-sdk`.
+
+## Helpers for tools built on the SDK
+
+The package root exports the helpers that cliniko-mcp and cliniko-cli share: `formatError` (`format_error` in Python), `redact`, `slimPatient`, `slimAppointment`, `reasonCode` and `isId`. They are listed in [docs/api-reference.md](docs/api-reference.md#9-sdk-helper-functions).
 
 ## What the SDK handles for you
 
@@ -139,11 +89,11 @@ The SDK covers appointments (individual and group), attendees, bookings, availab
 
 ```
 npm install
-npm test          # 39 offline tests against a mocked API
+npm test          # 31 offline tests against a mocked API
 npm run smoke     # read-only checks against your own account
 ```
 
-`npm run smoke` needs `CLINIKO_API_KEY` and `CLINIKO_USER_AGENT`. A free 30-day Cliniko trial works and needs no card. Every call is a GET, and it prints counts and ids only. The Python edition has the same 39 tests: `cd python && uv run pytest`.
+`npm run smoke` needs `CLINIKO_API_KEY` and `CLINIKO_USER_AGENT`. A free 30-day Cliniko trial works and needs no card. Every call is a GET, and it prints counts and ids only. The Python edition has the same 31 tests: `cd python && uv run pytest`.
 
 ## Not covered yet
 

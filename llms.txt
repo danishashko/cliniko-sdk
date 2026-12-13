@@ -1,17 +1,22 @@
 # cliniko-sdk
 
-> Unofficial TypeScript and Python SDK, CLI and MCP server for the Cliniko practice management API. Not affiliated with Cliniko. The MCP server is read-only by default.
+> Unofficial TypeScript and Python SDK for the Cliniko practice management API. Not affiliated with Cliniko. The MCP server and the command line are separate packages, listed below.
 
 ## Docs
 
-- [README](https://github.com/danishashko/cliniko-sdk/blob/main/README.md): install, MCP setup for Claude Desktop, Claude Code and Cursor, safety switches, CLI
+- [README](https://github.com/danishashko/cliniko-sdk/blob/main/README.md): install, quickstart, what the SDK handles, where the MCP server and CLI moved
 - [Python README](https://github.com/danishashko/cliniko-sdk/blob/main/python/README.md): the Python edition
-- [API reference](https://github.com/danishashko/cliniko-sdk/blob/main/docs/api-reference.md): resources and methods
+- [API reference](https://github.com/danishashko/cliniko-sdk/blob/main/docs/api-reference.md): Cliniko API notes and the SDK helper functions
 - [AGENTS.md](https://github.com/danishashko/cliniko-sdk/blob/main/AGENTS.md): layout, commands and rules for contributors and coding agents
 - [SECURITY.md](https://github.com/danishashko/cliniko-sdk/blob/main/SECURITY.md): reporting a vulnerability
 - [CHANGELOG](https://github.com/danishashko/cliniko-sdk/blob/main/CHANGELOG.md): release notes
 
 ## Packages
 
-- [npm](https://www.npmjs.com/package/cliniko-sdk): `npx -y cliniko-sdk` starts the MCP server
-- [PyPI](https://pypi.org/project/cliniko-sdk/): `uvx cliniko-sdk` starts the MCP server
+- [npm](https://www.npmjs.com/package/cliniko-sdk): `npm i cliniko-sdk`
+- [PyPI](https://pypi.org/project/cliniko-sdk/): `pip install cliniko-sdk`
+
+## Related packages
+
+- cliniko-mcp, MCP server for AI agents: [GitHub](https://github.com/danishashko/cliniko-mcp), [npm](https://www.npmjs.com/package/cliniko-mcp), [PyPI](https://pypi.org/project/cliniko-mcp/)
+- cliniko-cli, command line: [GitHub](https://github.com/danishashko/cliniko-cli), [npm](https://www.npmjs.com/package/cliniko-cli), [PyPI](https://pypi.org/project/cliniko-cli/)

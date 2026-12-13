@@ -51,9 +51,6 @@ jobs:
       - run: uv run pytest -q
       - run: uv run ruff check .
       - run: uv build
-      - name: PyPI description carries the mcp-name marker
-        run: >-
-          uv run python -c "import zipfile,glob,sys; z=zipfile.ZipFile(glob.glob('dist/*.whl')[0]); m=next(n for n in z.namelist() if n.endswith('METADATA')); sys.exit(0 if b'mcp-name: io.github.danishashko/cliniko-sdk' in z.read(m) else 1)"
 
   release-checks:
     needs: [ts, python]
@@ -69,4 +66,3 @@ jobs:
       - run: npm run build
       - run: uv sync --locked --project python
       - run: node scripts/check-release.mjs
-      - run: node scripts/mcp-probe.mjs --compare

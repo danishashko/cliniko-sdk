@@ -79,3 +79,10 @@ def message_from(status: int, body: Any) -> str:
     if isinstance(body, str) and body.strip() and not body.strip().startswith("<"):
         return f"{status}: {body.strip()[:300]}"
     return f"{status}: {hint}"
+
+
+def format_error(err: BaseException) -> str:
+    """The one-line text for an error, the same as the TypeScript edition."""
+    if isinstance(err, ClinikoError):
+        return f"Cliniko API error on {err.method} {err.path}: {err}"
+    return str(err)

@@ -11,3 +11,4 @@ python/dist/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
+HANDOFF.md

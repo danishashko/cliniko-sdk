@@ -62,3 +62,9 @@ export function messageFrom(status: number, body: unknown): string {
   if (typeof body === "string" && body.trim() && !body.trim().startsWith("<")) return `${status}: ${body.trim().slice(0, 300)}`;
   return `${status}: ${hint}`;
 }
+
+/** The one-line text for an error, the same as the Python edition. */
+export function formatError(err: unknown): string {
+  if (err instanceof ClinikoError) return `Cliniko API error on ${err.method} ${err.path}: ${err.message}`;
+  return err instanceof Error ? err.message : String(err);
+}

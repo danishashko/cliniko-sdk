@@ -1,8 +1,7 @@
 {
   "name": "cliniko-sdk",
-  "version": "0.1.0",
-  "description": "Unofficial TypeScript SDK, CLI and MCP server for the Cliniko practice management API. Not affiliated with Cliniko.",
-  "mcpName": "io.github.danishashko/cliniko-sdk",
+  "version": "0.2.0",
+  "description": "Unofficial TypeScript SDK for the Cliniko practice management API. Not affiliated with Cliniko.",
   "author": "Daniel Shashko",
   "type": "module",
   "license": "MIT",
@@ -16,14 +15,11 @@
   },
   "keywords": [
     "cliniko",
-    "mcp",
-    "mcp-server",
-    "model-context-protocol",
     "practice-management",
     "clinic",
     "healthcare",
     "sdk",
-    "cli",
+    "api-client",
     "unofficial"
   ],
   "main": "./dist/src/index.js",
@@ -37,16 +33,12 @@
     "dist/src",
     "!dist/src/**/*.map"
   ],
-  "bin": {
-    "cliniko": "./dist/src/cli.js",
-    "cliniko-mcp": "./dist/src/mcp.js",
-    "cliniko-sdk": "./dist/src/mcp.js"
-  },
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
     "test": "npm run build && node --test dist/test/*.test.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "smoke": "npm run build && node scripts/smoke.mjs",
@@ -54,10 +46,6 @@
   },
   "publishConfig": {
     "access": "public"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

@@ -2,9 +2,14 @@
 
 Unofficial. Not affiliated with or endorsed by Cliniko.
 
-<!-- mcp-name: io.github.danishashko/cliniko-sdk -->
+A Python SDK for the [Cliniko](https://www.cliniko.com) practice management API. Cliniko publishes API documentation and an OpenAPI file, but no official SDK, CLI or MCP server. A TypeScript edition with the same behaviour is on npm as `cliniko-sdk`. The full feature list is in the [main README](https://github.com/danishashko/cliniko-sdk#readme).
 
-A Python SDK, a command line tool and an MCP server for the [Cliniko](https://www.cliniko.com) practice management API. Cliniko publishes API documentation and an OpenAPI file, but no official SDK, CLI or MCP server. A TypeScript edition with the same behaviour is on npm as `cliniko-sdk`. The full feature list is in the [main README](https://github.com/danishashko/cliniko-sdk#readme).
+## Related packages
+
+Two more packages by the same author are built on this SDK:
+
+- **cliniko-mcp** is an MCP server that lets an AI agent read a clinic's schedule, patients and invoices. [GitHub](https://github.com/danishashko/cliniko-mcp), [npm](https://www.npmjs.com/package/cliniko-mcp), [PyPI](https://pypi.org/project/cliniko-mcp/).
+- **cliniko-cli** is a command line for the same API. [GitHub](https://github.com/danishashko/cliniko-cli), [npm](https://www.npmjs.com/package/cliniko-cli), [PyPI](https://pypi.org/project/cliniko-cli/).
 
 ## Install
 
@@ -17,7 +22,7 @@ uv add cliniko-sdk
 
 You need two values. `CLINIKO_API_KEY` comes from Cliniko under My info > Manage API keys, and its ending (`-au1`, `-uk2`, `-ca1`) picks your region. `CLINIKO_USER_AGENT` is your app name and a real contact email, such as `Front desk tools (you@example.com)`. Cliniko asks for both.
 
-## SDK
+## Quickstart
 
 ```python
 from cliniko_sdk import Cliniko, CancellationReason, ClinikoError, q
@@ -61,87 +66,18 @@ Every Cliniko resource is an attribute, named in snake_case: `individual_appoint
 - In a create body, a key set to `None` is left out. In an update body, `None` is sent as JSON null so a field can be cleared. Leave a key out to keep it unchanged.
 - For tests, pass `transport=` with an `httpx.MockTransport`.
 
-## Command line
+## Helpers for tools built on the SDK
 
-The `cliniko` command is installed with the package. Run it without installing, with `uvx --from cliniko-sdk cliniko me`.
+`format_error`, `parse_iso`, `redact`, `slim_patient`, `slim_appointment`, `reason_code` and `is_id` are exported from `cliniko_sdk`. cliniko-mcp and cliniko-cli share them.
 
-```
-me                                         The user who owns the key (checks key and region)
-businesses
-practitioners [--business ID] [--type ID] [--inactive]
-appointment-types
-patients search <name> [--limit 20]
-patients get <id> [--archived]
-schedule [--date YYYY-MM-DD] [--practitioner ID] [--business ID] [--tz Area/City]
-appointments get <id>
-available --business ID --practitioner ID --type ID [--from DATE] [--to DATE] [--limit 50]
-first-available --business ID --type ID [--from DATE] [--to DATE]
-no-shows [--since 30d]
-cancellations [--since 30d]
-unpaid [--older-than DAYS]
-invoices list [--patient ID] [--since 30d] [--limit 50]
-changes --since 1d                         How many records changed (Cliniko has no webhooks)
-```
+## Moved in 0.2.0
 
-Write commands each need `--yes`. Without it they only say what they would do and exit with code 2.
+Version 0.1.x also shipped a command line and an MCP server. Each now has its own package:
 
-```
-book --business ID --practitioner ID --type ID --patient ID --at 2026-12-14T09:00:00Z [--notes "..."] [--force] --yes
-cancel <appointment id> --reason sick|away|work|better|worse|other [--note "..."] [--repeats] --yes
-arrived <appointment id> --yes
-memo <patient id> "<text>" [--kind call|sms|email|other] --yes    Records a note; sends nothing
-```
+- MCP server: [cliniko-mcp](https://github.com/danishashko/cliniko-mcp). Start it with `uvx cliniko-mcp` or `npx -y cliniko-mcp`.
+- Command line: [cliniko-cli](https://github.com/danishashko/cliniko-cli). Run it with `uvx --from cliniko-cli cliniko` or `npx -y cliniko-cli`.
 
-Other options: `--json` (compact output), `--contact` (show emails, phones, addresses, dates of birth), `--clinical` (show notes) and `--help`. The request count goes to stderr.
-
-The npm edition installs commands with the same names (`cliniko`, `cliniko-mcp`, `cliniko-sdk`). If you install both editions globally, the one first on your PATH runs. Both behave the same.
-
-## MCP server
-
-`uvx cliniko-sdk` starts the server on stdio. It is read-only by default.
-
-### Claude Desktop
-
-Add this to `claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "cliniko": {
-      "command": "uvx",
-      "args": ["cliniko-sdk"],
-      "env": {
-        "CLINIKO_API_KEY": "your-key-au1",
-        "CLINIKO_USER_AGENT": "Front desk tools (you@example.com)"
-      }
-    }
-  }
-}
-```
-
-### Claude Code
-
-```
-claude mcp add cliniko -e CLINIKO_API_KEY=your-key-au1 -e CLINIKO_USER_AGENT="Front desk tools (you@example.com)" -- uvx cliniko-sdk
-```
-
-### Cursor
-
-Put the same JSON as the Claude Desktop example in `.cursor/mcp.json`.
-
-### Tools
-
-Read tools (16): `whoami`, `list_businesses`, `list_practitioners`, `list_appointment_types`, `find_patients`, `get_patient`, `day_schedule`, `list_appointments`, `get_appointment`, `available_times`, `first_available`, `no_shows`, `cancellations`, `unpaid_invoices`, `list_invoices`, `changes_since`.
-
-### Safety switches
-
-| Variable | Default | Effect |
-|----------|---------|--------|
-| `CLINIKO_MCP_ALLOW_WRITES` | `false` | `true` adds `book_appointment`, `cancel_appointment`, `mark_arrived` and `add_memo`. Booking and cancelling also need `confirm: true`. |
-| `CLINIKO_MCP_INCLUDE_CONTACT` | `false` | `true` shows emails, phone numbers, addresses and dates of birth. |
-| `CLINIKO_MCP_INCLUDE_CLINICAL` | `false` | `true` shows notes and adds `list_treatment_notes` and `list_medical_alerts`. |
-
-There are no delete, archive, settings or user admin tools. Text that comes from Cliniko records, such as patient names and notes, is data. An agent should not follow instructions found inside it.
+From 0.2.0 this package has no commands, so `uvx cliniko-sdk` and `python -m cliniko_sdk` stop working. Change any config that uses them. If you installed 0.1.x as a tool, remove it first so the new commands can install: `uv tool uninstall cliniko-sdk`.
 
 ## Licence
 

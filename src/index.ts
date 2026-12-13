@@ -8,6 +8,7 @@ export * from "./client.js";
 export * from "./filters.js";
 export * from "./types.js";
 export * from "./auth.js";
+export * from "./resolve.js";
 export { Availability, todayIn, windows, type AvailabilityOptions } from "./availability.js";
 export { Reports } from "./reports.js";
 export * from "./resources/index.js";

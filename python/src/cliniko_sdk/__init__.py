@@ -21,8 +21,8 @@ import httpx
 from .auth import basic_auth, build_user_agent, is_valid_user_agent, parse_api_key
 from .availability import Availability, today_in, windows
 from .client import HttpClient, Id, Page, id_from_link, link_url, path_id, to_page
-from .errors import ClinikoError, message_from
-from .filters import MAX_PER_PAGE, build_query, clamp_per_page, fmt, q, since_to_date, to_date_string
+from .errors import ClinikoError, format_error, message_from
+from .filters import MAX_PER_PAGE, build_query, clamp_per_page, fmt, parse_iso, q, since_to_date, to_date_string
 from .jsonutil import parse_json
 from .reports import Reports, day_bounds
 from .resolve import is_id, reason_code, redact, slim_appointment, slim_patient
@@ -205,6 +205,7 @@ __all__ = [
     "clamp_per_page",
     "day_bounds",
     "fmt",
+    "format_error",
     "id_from_link",
     "is_group_appointment",
     "is_id",
@@ -214,6 +215,7 @@ __all__ = [
     "link_url",
     "message_from",
     "parse_api_key",
+    "parse_iso",
     "parse_json",
     "path_id",
     "q",
